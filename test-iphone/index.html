@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Test iPhone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: mediastream:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test iPhone"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#11181d">
+<style>
+:root{color-scheme:dark;--bg:#11181d;--sup:#1c272e;--ink:#eef3f5;--sec:#a3b2bb;--line:#33424b;--acc:#4cc7b2;--err:#ff9a91}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.v{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}
+[hidden]{display:none!important}
+h1{font-size:26px;margin:8px 0 14px}h2{font-size:20px;margin:0}p{margin:0;color:var(--sec)}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--sup);border:1px solid var(--line);border-radius:12px;min-height:50px;padding:0 16px;touch-action:manipulation}
+button:active{opacity:.7}button.p{background:var(--acc);border-color:var(--acc);color:#08201b}button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#ls{display:flex;flex-direction:column;gap:8px}#ls button{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:58px;width:100%}
+#ls button:first-child{min-height:76px;font-size:20px}
+#ls span{font-weight:400;color:var(--sec);font-size:15px}.si{color:var(--acc)!important}.no{color:var(--err)!important}
+.riga{display:flex;gap:8px}.riga>*{flex:1}.testa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.testa button{min-height:44px}
+#cam{padding-left:0;padding-right:0;padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}#cam>*{margin-left:16px;margin-right:16px}
+#sc{margin:0;position:relative;flex:1;min-height:200px;background:#000;overflow:hidden}#sc video,#sc canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#obs{display:flex;gap:8px;overflow:auto;padding:10px 0 0;flex:none}#obs button{flex:1 0 auto;min-height:46px;padding:0 14px}
+#cam .riga{margin-top:8px;flex:none}#nota{font-size:15px;margin-top:8px;flex:none}
+label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;color:var(--sec);flex:none}input[type=range]{flex:1;accent-color:var(--acc);height:34px}
+.pieno{position:fixed;inset:0;touch-action:none}.centro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.num{font-variant-numeric:tabular-nums;font-size:20px;color:var(--ink)}#liv{height:18px;border-radius:9px;background:var(--sup);overflow:hidden}#liv i{display:block;height:100%;width:0;background:var(--acc)}
+#bolla{width:200px;height:200px;border:2px solid var(--line);border-radius:50%;margin:0 auto;position:relative}#bolla i{position:absolute;left:85px;top:85px;width:26px;height:26px;border-radius:50%;background:var(--acc)}
+.spinta{margin-top:auto;padding-top:14px}
+</style></head><body>
+<section class="v" id="home"><h1>Test iPhone</h1><div id="ls"></div><div class="spinta"><p id="ris" style="margin-bottom:10px"></p><button id="azz" style="width:100%">Azzera risultati</button></div></section>
+<section class="v" id="cam" hidden><div class="testa"><h2 id="ct">Fotocamere</h2><button data-home>Fine</button></div>
+<div id="sc"><video id="vi" playsinline muted autoplay></video><canvas id="cv" hidden></canvas></div>
+<div id="obs"></div><p id="nota" role="status"></p>
+<label id="se" hidden>Sensibilità<input type="range" id="sl" min="1" max="10" value="6" aria-label="Sensibilità"></label>
+<div class="riga"><button id="mac" aria-pressed="false">Cerca macchie</button><button id="luce" aria-pressed="false" hidden>Luce</button><button id="fer" aria-pressed="false">Blocca</button></div>
+<div class="riga"><button id="cno">Difetto</button><button id="csi" class="p">Pulita</button></div></section>
+<section class="pieno" id="toc" hidden><canvas id="tc" style="width:100%;height:100%;display:block"></canvas></section>
+<section class="pieno" id="sch" hidden></section>
+<section class="v" id="gen" hidden><div class="testa"><h2 id="gt"></h2><button data-home>Annulla</button></div><div class="centro" id="gc"></div><div class="riga"><button id="gno">Difetto</button><button id="gsi" class="p">Funziona</button></div></section>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),R={};let chiudi=()=>{},nomi=[];
+const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono e altoparlante'],['sensori','Sensori di movimento'],['gps','GPS']];
+const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function vista(id){for(const e of document.querySelectorAll('body>section'))e.hidden=e.id!=id}
+function home(){chiudi();chiudi=()=>{};vista('home');const l=$('#ls');l.replaceChildren();
+ for(const[k,n]of T){const b=el('button','',n);let s=el('span','','');
+  if(k=='cam'){const v=Object.entries(R).filter(e=>e[0].startsWith('cam:')),d=v.filter(e=>!e[1]).length;if(v.length){s.textContent=d?d+(d==1?' con difetto':' con difetti'):v.length<nomi.length?v.length+' di '+nomi.length:'Pulite';s.className=d?'no':'si'}}
+  else if(k in R){s.textContent=R[k]?'Funziona':'Difetto';s.className=R[k]?'si':'no'}
+  b.append(s);b.onclick=()=>A[k]();l.append(b)}
+ const d=Object.entries(R).filter(e=>!e[1]).map(e=>e[0].startsWith('cam:')?e[0].slice(4):T.find(t=>t[0]==e[0])[1]);
+ $('#ris').textContent=d.length?'Difetti: '+d.join(', '):'';$('#azz').hidden=!Object.keys(R).length}
+$('#azz').onclick=()=>{for(const k in R)delete R[k];home()};
+for(const b of document.querySelectorAll('[data-home]'))b.onclick=home;
+function gen(k,t,nodi){vista('gen');$('#gt').textContent=t;$('#gc').replaceChildren(...nodi);$('#gsi').onclick=()=>{R[k]=true;home()};$('#gno').onclick=()=>{R[k]=false;home()}}
+const perche=e=>e.name=='NotAllowedError'?'Permesso negato: chiudi e riapri Test iPhone, poi tocca Consenti.':e.name=='NotFoundError'?'Non trovata: la parte potrebbe essere guasta o scollegata.':e.name=='NotReadableError'?'Non risponde: potrebbe essere guasta o usata da un\'altra app.':'Errore: '+(e.message||e.name);
+
+/* ---- Fotocamere ---- */
+let fl=null,lista=[],qui=0,mac=false,ferma=false,giro=0,acc=null,pronti=0,turno=0;
+const W=300,pic=document.createElement('canvas'),pc=pic.getContext('2d',{willReadFrequently:true}),cv=$('#cv'),cc=cv.getContext('2d');
+const stop=()=>{if(fl)fl.getTracks().forEach(t=>t.stop());fl=null;$('#vi').srcObject=null};
+function nome(d,i){const l=d.label.toLowerCase();
+ if(/front|anterior/.test(l))return'Frontale';if(/ultra/.test(l))return'Ultra-grandangolo';if(/tele/.test(l))return'Teleobiettivo';
+ if(/back|rear|posterior/.test(l))return'Principale';return'Fotocamera '+(i+1)}
+/* Le voci doppie e triple sono combinazioni: si prova ogni obiettivo da solo. */
+function scegli(v){const s=v.filter(d=>!/dual|triple|doppi|tripl|desk|scrivania/i.test(d.label)),u=s.length?s:v,visti={};
+ const o=u.map((d,i)=>({id:d.deviceId,n:nome(d,i)}));for(const x of o){visti[x.n]=(visti[x.n]||0)+1;if(visti[x.n]>1)x.n+=' '+visti[x.n]}
+ const p=['Principale','Ultra-grandangolo','Teleobiettivo'],q=n=>{const i=p.findIndex(x=>n.startsWith(x));return n.startsWith('Frontale')?9:i<0?5:i};return o.sort((a,b)=>q(a.n)-q(b.n))}
+async function apri(i){const io=++turno;stop();acc=null;pronti=0;ferma=false;luce(false,true);$('#luce').hidden=true;$('#fer').setAttribute('aria-pressed','false');
+ const q={width:{ideal:1920},height:{ideal:1440}};
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:lista.length?{deviceId:{exact:lista[i].id},...q}:{facingMode:'environment',...q}});
+  if(io!=turno){s.getTracks().forEach(t=>t.stop());return}
+  fl=s;const tr=s.getVideoTracks()[0];
+  if(!lista.length){lista=scegli((await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput'));if(io!=turno)return;nomi=lista.map(x=>x.n);
+   const g=tr.getSettings().deviceId,k=lista.findIndex(x=>x.id==g);if(k!=0&&lista.length)return apri(0)}
+  qui=i;$('#vi').srcObject=s;$('#vi').play().catch(()=>{});
+  const c=tr.getCapabilities?tr.getCapabilities():{};$('#luce').hidden=!c.torch;tr.onended=()=>{if(io==turno&&!document.hidden)apri(i)};nota()
+ }catch(e){if(io==turno){if(lista.length)qui=i;$('#nota').textContent=perche(e)}}
+ if(io==turno)bottoni()}
+function bottoni(){$('#obs').replaceChildren(...lista.map((x,i)=>{const r=R['cam:'+x.n],b=el('button',r===undefined?'':r?'si':'no',x.n);b.setAttribute('aria-pressed',i==qui);b.onclick=()=>apri(i);return b}));$('#ct').textContent=lista[qui]?lista[qui].n:'Fotocamere'}
+function nota(){$('#nota').textContent=mac?'Inquadra da vicino un foglio bianco ben illuminato e muovi piano il telefono. Le zone rosse che restano ferme sono macchie.':'Inquadra un foglio bianco, poi tocca Cerca macchie.'}
+function luce(v,solo){$('#luce').setAttribute('aria-pressed',v);if(!solo&&fl)fl.getVideoTracks()[0].applyConstraints({advanced:[{torch:v}]}).catch(()=>{$('#nota').textContent='La luce non risponde.'})}
+/* Media mobile orizzontale e verticale: stima lo sfondo, così restano solo le differenze locali. */
+function sfoca(s,w,h,r){const t=new Float32Array(w*h),o=new Float32Array(w*h);
+ for(let y=0;y<h;y++){let a=0,n=0,b=y*w;for(let x=0;x<r&&x<w;x++){a+=s[b+x];n++}for(let x=0;x<w;x++){if(x+r<w){a+=s[b+x+r];n++}if(x-r-1>=0){a-=s[b+x-r-1];n--}t[b+x]=a/n}}
+ for(let x=0;x<w;x++){let a=0,n=0;for(let y=0;y<r&&y<h;y++){a+=t[y*w+x];n++}for(let y=0;y<h;y++){if(y+r<h){a+=t[(y+r)*w+x];n++}if(y-r-1>=0){a-=t[(y-r-1)*w+x];n--}o[y*w+x]=a/n}}return o}
+/* Toglie la caduta di luce ai bordi, normale in ogni obiettivo, adattando una superficie morbida all'immagine. */
+const base=(x,y)=>{const r=x*x+y*y;return[1,x,y,x*y,x*x,y*y,r*r,r*r*r]};
+function piana(f,w,h){const N=8,M=Array.from({length:N},()=>new Float64Array(N+1));
+ for(let y=2;y<h;y+=8)for(let x=2;x<w;x+=8){const b=base(2*x/w-1,2*y/h-1),v=f[y*w+x];for(let i=0;i<N;i++){for(let j=0;j<N;j++)M[i][j]+=b[i]*b[j];M[i][N]+=b[i]*v}}
+ for(let i=0;i<N;i++){M[i][i]+=1e-6;let p=i;for(let k=i+1;k<N;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];for(let k=0;k<N;k++)if(k!=i){const q=M[k][i]/M[i][i];for(let j=i;j<=N;j++)M[k][j]-=q*M[i][j]}}
+ const c=M.map((r,i)=>r[N]/r[i]),o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const b=base(2*x/w-1,2*y/h-1);let s=0;for(let i=0;i<N;i++)s+=c[i]*b[i];o[y*w+x]=100*f[y*w+x]/Math.max(s,12)}return o}
+function analizza(){const v=$('#vi');if(!v.videoWidth)return;const w=W,h=Math.round(W*v.videoHeight/v.videoWidth);
+ if(pic.width!=w||pic.height!=h||!acc){pic.width=cv.width=w;pic.height=cv.height=h;acc=new Float32Array(w*h);pronti=0}
+ pc.drawImage(v,0,0,w,h);const im=pc.getImageData(0,0,w,h),d=im.data,a=pronti<12?1/(pronti+1):.07;pronti++;
+ for(let i=0,j=0;i<acc.length;i++,j+=4)acc[i]+=(.3*d[j]+.59*d[j+1]+.11*d[j+2]-acc[i])*a;
+ const f=piana(sfoca(acc,w,h,2),w,h),b=sfoca(f,w,h,w/7|0),th=.065-.0055*$('#sl').value,g=.5/th*.5,m=w/40|0;
+ for(let i=0,j=0;i<f.length;i++,j+=4){const x=i%w,y=i/w|0,k=(f[i]-b[i])/Math.max(b[i],12),q=Math.max(0,Math.min(255,150+k*g*255)),r=k<-th&&x>m&&y>m&&x<w-m&&y<h-m;
+  d[j]=r?255:q;d[j+1]=r?50:q;d[j+2]=r?40:q}
+ cc.putImageData(im,0,0)}
+let ult=0;function ciclo(t){giro=requestAnimationFrame(ciclo);if(mac&&!ferma&&t-ult>60){ult=t;analizza()}}
+$('#mac').onclick=()=>{mac=!mac;acc=null;cv.hidden=$('#se').hidden=!mac;$('#mac').setAttribute('aria-pressed',mac);if(ferma)$('#fer').click();nota()};
+$('#luce').onclick=()=>luce($('#luce').getAttribute('aria-pressed')!='true');
+$('#fer').onclick=()=>{ferma=!ferma;$('#fer').setAttribute('aria-pressed',ferma);ferma?$('#vi').pause():$('#vi').play().catch(()=>{})};
+const voto=v=>{if(!lista[qui])return home();R['cam:'+lista[qui].n]=v;const n=lista.findIndex(x=>!(('cam:'+x.n)in R));n<0?home():apri(n)};
+$('#csi').onclick=()=>voto(true);$('#cno').onclick=()=>voto(false);
+document.addEventListener('visibilitychange',()=>{if(!$('#cam').hidden){if(document.hidden){turno++;stop()}else apri(qui)}});
+
+const A={
+cam(){if(!navigator.mediaDevices)return gen('cam:Fotocamere','Fotocamere',[el('p','','Il browser non dà accesso alla fotocamera.')]);
+ vista('cam');$('#nota').textContent='Tocca Consenti se il telefono chiede il permesso.';giro=requestAnimationFrame(ciclo);chiudi=()=>{turno++;cancelAnimationFrame(giro);stop()};
+ const n=lista.findIndex(x=>!(('cam:'+x.n)in R));apri(n<0?0:n)},
+touch(){vista('toc');const c=$('#tc'),x=c.getContext('2d'),s=devicePixelRatio||1,w=innerWidth,h=innerHeight;c.width=w*s;c.height=h*s;x.scale(s,s);
+ const C=Math.round(w/38),Q=Math.round(h/38),cw=w/C,ch=h/Q,f=new Set;let mx=0,fine=false;
+ const dis=()=>{x.fillStyle='#11181d';x.fillRect(0,0,w,h);for(let j=0;j<Q;j++)for(let i=0;i<C;i++){x.fillStyle=f.has(j*C+i)?'#4cc7b2':'#1c272e';x.fillRect(i*cw+1,j*ch+1,cw-2,ch-2)}
+  x.fillStyle='#eef3f5';x.textAlign='center';x.font='600 17px -apple-system,sans-serif';x.fillText('Passa il dito su tutti i quadrati',w/2,h/2-12);x.font='15px -apple-system,sans-serif';x.fillText('Mancano '+(C*Q-f.size)+' · Dita insieme '+mx,w/2,h/2+12);x.fillText('Tieni fermo 2 secondi per finire',w/2,h/2+36)};
+ let t,px,py;const ult={};const esci=()=>{if(fine)return;fine=true;const m=C*Q-f.size;gen('touch','Touch',[el('p','num',m?m+' quadrati non toccati':'Tutto lo schermo risponde'),el('p','','Massimo '+mx+' dita insieme')])};
+ const seg=(a,b,p,q)=>{const n=Math.max(1,Math.ceil(Math.hypot(p-a,q-b)/8));for(let k=0;k<=n;k++){const i=(a+(p-a)*k/n)/cw|0,j=(b+(q-b)*k/n)/ch|0;if(i>=0&&j>=0&&i<C&&j<Q)f.add(j*C+i)}};
+ c.ontouchstart=c.ontouchmove=e=>{e.preventDefault();mx=Math.max(mx,e.touches.length);for(const o of e.changedTouches){const u=e.type=='touchmove'&&ult[o.identifier]||[o.clientX,o.clientY];seg(u[0],u[1],o.clientX,o.clientY);ult[o.identifier]=[o.clientX,o.clientY]}
+  const o=e.touches[0];if(e.type=='touchstart'||Math.hypot(o.clientX-px,o.clientY-py)>10){clearTimeout(t);px=o.clientX;py=o.clientY;if(e.touches.length==1)t=setTimeout(esci,2000)}dis();if(f.size==C*Q)esci()};
+ c.ontouchend=c.ontouchcancel=e=>{clearTimeout(t);for(const o of e.changedTouches)delete ult[o.identifier]};chiudi=()=>clearTimeout(t);dis()},
+schermo(){vista('sch');const c=['#fff','#f00','#0f0','#00f','#808080','#000'];let i=0;const s=$('#sch');s.style.background=c[0];s.onclick=()=>{if(++i<c.length)s.style.background=c[i];else gen('schermo','Schermo',[el('p','','Hai visto punti, righe, macchie o zone di colore diverso?')])}},
+async audio(){const l=el('div');l.id='liv';const i=el('i');l.append(i);const st=el('p','','Premi Registra e parla per 4 secondi: poi riascolti la tua voce.'),b=el('button','p','Registra'),n=el('button','','Suono di prova');let s,g,ac,a;
+ gen('audio','Microfono e altoparlante',[st,l,b,n]);const fine=()=>{cancelAnimationFrame(g);i.style.width='0';if(s)s.getTracks().forEach(t=>t.stop());s=null};let vivo=true;chiudi=()=>{vivo=false;fine();if(a)a.pause();if(ac)ac.close()};
+ const ctx=()=>{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume();return ac};
+ n.onclick=()=>{const c=ctx(),o=c.createOscillator(),v=c.createGain();v.gain.value=.5;o.connect(v).connect(c.destination);o.frequency.setValueAtTime(200,c.currentTime);o.frequency.exponentialRampToValueAtTime(4000,c.currentTime+2.5);o.start();o.stop(c.currentTime+2.5)};
+ b.onclick=async()=>{b.disabled=true;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!vivo)return fine();
+  const c=ctx(),an=c.createAnalyser(),d=new Uint8Array(an.fftSize);c.createMediaStreamSource(s).connect(an);const m=()=>{g=requestAnimationFrame(m);an.getByteTimeDomainData(d);let p=0;for(const q of d)p=Math.max(p,Math.abs(q-128));i.style.width=Math.min(100,p/1.28*1.6)+'%'};m();
+  const r=new MediaRecorder(s),k=[];r.ondataavailable=e=>k.push(e.data);r.onstop=()=>{fine();if(!vivo)return;const u=URL.createObjectURL(new Blob(k,{type:r.mimeType}));a=new Audio(u);st.textContent='Ascolta: la voce è chiara?';a.onended=()=>URL.revokeObjectURL(u);a.play().catch(()=>{st.textContent='Tocca Registra per riprovare.'});b.disabled=false;b.textContent='Registra di nuovo'};
+  st.textContent='Parla adesso.';r.start();setTimeout(()=>r.state!='inactive'&&r.stop(),4000)}catch(e){fine();st.textContent=perche(e);b.disabled=false}}},
+sensori(){const o=el('div');o.id='bolla';const p=el('i');o.append(p);const t=el('p','num',''),b=el('button','p','Avvia sensori'),s=el('p','','Inclina e ruota il telefono: il punto deve seguire i movimenti.');gen('sensori','Sensori di movimento',[s,o,t,b]);let visto=false,w;
+ const m=e=>{const g=e.accelerationIncludingGravity,r=e.rotationRate;if(!g||g.x==null)return;visto=true;const c=v=>Math.max(-1,Math.min(1,v/9.8))*80;p.style.transform='translate('+c(g.x)+'px,'+c(-g.y)+'px)';t.textContent='Giroscopio '+(r&&r.alpha!=null?Math.round(Math.hypot(r.alpha,r.beta,r.gamma))+'°/s':'non risponde')};
+ chiudi=()=>{removeEventListener('devicemotion',m);clearTimeout(w)};
+ b.onclick=async()=>{try{const D=window.DeviceMotionEvent;if(D&&D.requestPermission&&await D.requestPermission()!='granted')throw{name:'NotAllowedError'};addEventListener('devicemotion',m);b.hidden=true;w=setTimeout(()=>{if(!visto)t.textContent='Nessun dato dai sensori'},2500)}catch(e){t.textContent=perche(e)}}},
+gps(){const t=el('p','num','Cerco la posizione'),s=el('p','','Vicino a una finestra è più preciso. La posizione resta sul telefono.');gen('gps','GPS',[t,s]);if(!navigator.geolocation){t.textContent='Non disponibile';return}
+ const i=navigator.geolocation.watchPosition(p=>t.textContent='Trovata, precisione '+Math.round(p.coords.accuracy)+' m',e=>t.textContent=e.code==1?'Permesso negato o localizzazione spenta':'Posizione non trovata',{enableHighAccuracy:true,timeout:20000,maximumAge:0});chiudi=()=>navigator.geolocation.clearWatch(i)}
+};
+home();
+</script></body></html>
