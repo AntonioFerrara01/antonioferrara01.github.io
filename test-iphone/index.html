@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><title>Test iPhone</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: mediastream:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: mediastream:; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test iPhone"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#11181d">
 <style>
@@ -24,6 +24,9 @@ button:active{opacity:.7}button.p{background:var(--acc);border-color:var(--acc);
 label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;color:var(--sec);flex:none}input[type=range]{flex:1;accent-color:var(--acc);height:34px}
 .pieno{position:fixed;inset:0;touch-action:none}.centro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
 .num{font-variant-numeric:tabular-nums;font-size:20px;color:var(--ink)}#liv{height:18px;border-radius:9px;background:var(--sup);overflow:hidden}#liv i{display:block;height:100%;width:0;background:var(--acc)}
+#cap{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:8px 14px;border-radius:20px;font-size:15px;text-align:center;max-width:90%;transition:opacity .4s;pointer-events:none}
+#ago{margin-top:34px!important;width:200px;height:200px;border:2px solid var(--line);border-radius:50%;margin:0 auto;position:relative}#ago i{position:absolute;left:96px;top:14px;width:8px;height:86px;border-radius:4px;background:var(--err);transform-origin:4px 86px}#ago b{position:absolute;left:0;right:0;top:-26px;text-align:center;font-size:14px;color:var(--sec)}
+.hap{display:flex;align-items:center;justify-content:center;font-weight:600;background:var(--sup);border:1px solid var(--line);border-radius:12px;min-height:50px}.hap input{position:absolute;opacity:0;pointer-events:none}
 #bolla{width:200px;height:200px;border:2px solid var(--line);border-radius:50%;margin:0 auto;position:relative}#bolla i{position:absolute;left:85px;top:85px;width:26px;height:26px;border-radius:50%;background:var(--acc)}
 .spinta{margin-top:auto;padding-top:14px}
 </style></head><body>
@@ -35,12 +38,12 @@ label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;col
 <div class="riga"><button id="mac" aria-pressed="false">Cerca macchie</button><button id="luce" aria-pressed="false" hidden>Luce</button><button id="fer" aria-pressed="false">Blocca</button></div>
 <div class="riga"><button id="cno">Difetto</button><button id="csi" class="p">Pulita</button></div></section>
 <section class="pieno" id="toc" hidden><canvas id="tc" style="width:100%;height:100%;display:block"></canvas></section>
-<section class="pieno" id="sch" hidden></section>
+<section class="pieno" id="sch" hidden><div id="cap"></div></section>
 <section class="v" id="gen" hidden><div class="testa"><h2 id="gt"></h2><button data-home>Annulla</button></div><div class="centro" id="gc"></div><div class="riga"><button id="gno">Difetto</button><button id="gsi" class="p">Funziona</button></div></section>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),R={};let chiudi=()=>{},nomi=[];
-const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono e altoparlante'],['sensori','Sensori di movimento'],['gps','GPS']];
+const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono'],['stereo','Altoparlanti e vibrazione'],['sensori','Sensori di movimento'],['bussola','Bussola e inclinazione'],['gps','GPS'],['rete','Wi-Fi e internet']];
 const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function vista(id){for(const e of document.querySelectorAll('body>section'))e.hidden=e.id!=id}
 function home(){chiudi();chiudi=()=>{};vista('home');const l=$('#ls');l.replaceChildren();
@@ -119,9 +122,33 @@ touch(){vista('toc');const c=$('#tc'),x=c.getContext('2d'),s=devicePixelRatio||1
  c.ontouchstart=c.ontouchmove=e=>{e.preventDefault();mx=Math.max(mx,e.touches.length);for(const o of e.changedTouches){const u=e.type=='touchmove'&&ult[o.identifier]||[o.clientX,o.clientY];seg(u[0],u[1],o.clientX,o.clientY);ult[o.identifier]=[o.clientX,o.clientY]}
   const o=e.touches[0];if(e.type=='touchstart'||Math.hypot(o.clientX-px,o.clientY-py)>10){clearTimeout(t);px=o.clientX;py=o.clientY;if(e.touches.length==1)t=setTimeout(esci,2000)}dis();if(f.size==C*Q)esci()};
  c.ontouchend=c.ontouchcancel=e=>{clearTimeout(t);for(const o of e.changedTouches)delete ult[o.identifier]};chiudi=()=>clearTimeout(t);dis()},
-schermo(){vista('sch');const c=['#fff','#f00','#0f0','#00f','#808080','#000'];let i=0;const s=$('#sch');s.style.background=c[0];s.onclick=()=>{if(++i<c.length)s.style.background=c[i];else gen('schermo','Schermo',[el('p','','Hai visto punti, righe, macchie o zone di colore diverso?')])}},
+schermo(){vista('sch');const P=[['#fff','Bianco: cerca macchie e zone gialle'],['#f00','Rosso'],['#0f0','Verde'],['#00f','Blu'],['#808080','Grigio: cerca aloni e zone più scure'],['#262626','Grigio scuro: cerca bruciature e ombre'],['#000','Nero: cerca punti accesi e luce dai bordi'],
+ ['linear-gradient(90deg,#000,#fff)','Sfumatura grigia: deve essere liscia, senza bande'],['linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)','Colori: devono passare uno nell\'altro senza salti'],
+ ['repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/4px 4px','Quadretti fini: non devono tremolare né avere righe'],['#fff','Bianco al massimo: alza la luminosità al massimo e cerca zone più scure']];
+ let i=0,t;const s=$('#sch'),c=$('#cap'),mostra=()=>{s.style.background=P[i][0];c.textContent=P[i][1]+' · '+(i+1)+'/'+P.length+' · tocca per andare avanti';c.style.opacity=1;clearTimeout(t);t=setTimeout(()=>c.style.opacity=0,2200)};
+ chiudi=()=>clearTimeout(t);s.onclick=()=>{if(++i<P.length)mostra();else{clearTimeout(t);gen('schermo','Schermo',[el('p','','Hai visto punti, righe, macchie, bande o zone di colore diverso?')])}};mostra()},
+stereo(){const st=el('p','','Tieni il telefono in orizzontale. Il suono «Sinistra» e «Destra» devono uscire da due punti diversi: uno in basso e uno in alto, dalla capsula. Gli iPhone 6s e SE di prima generazione hanno un solo altoparlante.'),
+ r=el('div','riga'),sx=el('button','','Sinistra'),dx=el('button','','Destra'),en=el('button','','Entrambi'),h=el('label','hap'),hi=el('input');let ac;
+ hi.type='checkbox';hi.setAttribute('switch','');h.append(hi,'Vibra');const hn=el('p','','«Vibra» funziona con iOS 18 o successivo e con le vibrazioni attive nelle Impostazioni.');r.append(sx,en,dx);
+ gen('stereo','Altoparlanti e vibrazione',[st,r,h,hn]);chiudi=()=>{if(ac)ac.close()};
+ const suona=p=>{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.createStereoPanner(),t0=ac.currentTime;n.pan.value=p;o.frequency.value=700;
+  g.gain.setValueAtTime(0,t0);for(let k=0;k<4;k++){g.gain.setValueAtTime(.6,t0+k*.35);g.gain.setValueAtTime(0,t0+k*.35+.22)}o.connect(g).connect(n).connect(ac.destination);o.start();o.stop(t0+1.5)};
+ sx.onclick=()=>suona(-1);dx.onclick=()=>suona(1);en.onclick=()=>suona(0)},
+bussola(){const o=el('div');o.id='ago';const ag=el('i'),nb=el('b','','');o.append(nb,ag);const t=el('p','num',''),q=el('p','num',''),b=el('button','p','Avvia bussola'),s=el('p','','Gira su te stesso: l\'ago rosso deve restare verso nord. Appoggia il telefono sul tavolo: l\'inclinazione deve essere vicina a 0°. Se la bussola è imprecisa, muovi il telefono disegnando un 8.');
+ gen('bussola','Bussola e inclinazione',[s,o,t,q,b]);let visto=false,w;
+ const m=e=>{if(e.webkitCompassHeading!=null){visto=true;ag.style.transform='rotate('+(-e.webkitCompassHeading)+'deg)';t.textContent='Direzione '+Math.round(e.webkitCompassHeading)+'°'+(e.webkitCompassAccuracy>30?' · poco precisa':'')}
+  if(e.beta!=null)q.textContent='Inclinazione avanti '+Math.round(e.beta)+'° · di lato '+Math.round(e.gamma)+'°'};
+ chiudi=()=>{removeEventListener('deviceorientation',m);clearTimeout(w)};
+ b.onclick=async()=>{try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission&&await D.requestPermission()!='granted')throw{name:'NotAllowedError'};addEventListener('deviceorientation',m);b.hidden=true;w=setTimeout(()=>{if(!visto)t.textContent='La bussola non risponde'},3000)}catch(e){t.textContent=perche(e)}}},
+rete(){const t=el('p','num','Premi Misura'),q=el('p','num',''),b=el('button','p','Misura'),s=el('p','','Misura quanto è veloce internet sul telefono con il Wi-Fi a cui è collegato. Usa circa 25 MB.');gen('rete','Wi-Fi e internet',[s,t,q,b]);let vivo=true,ab;chiudi=()=>{vivo=false;if(ab)ab.abort()};
+ b.onclick=async()=>{b.disabled=true;t.textContent='Misuro la risposta';q.textContent='';ab=new AbortController();const g=u=>fetch(u+'?'+Math.random(),{cache:'no-store',signal:ab.signal});
+  try{const ms=[];for(let k=0;k<5;k++){const a=performance.now();await(await g('ping.txt')).text();ms.push(performance.now()-a)}ms.sort((x,y)=>x-y);if(!vivo)return;q.textContent='Risposta '+Math.round(ms[2])+' ms';
+   t.textContent='Misuro la velocità';let n=0;const a=performance.now();
+   for(let k=0;k<5&&performance.now()-a<8000;k++){const r=(await g('velocita.bin')).body.getReader();for(;;){const x=await r.read();if(x.done)break;n+=x.value.length;if(performance.now()-a>10000){r.cancel();break}}}
+   if(!vivo)return;const sec=(performance.now()-a)/1000;t.textContent='Download '+(n*8/sec/1e6).toFixed(1)+' Mbit/s'}
+  catch(e){if(vivo)t.textContent=e.name=='AbortError'?'':'Internet non raggiunto: controlla il Wi-Fi'}b.disabled=false;b.textContent='Misura di nuovo'}},
 async audio(){const l=el('div');l.id='liv';const i=el('i');l.append(i);const st=el('p','','Premi Registra e parla per 4 secondi: poi riascolti la tua voce.'),b=el('button','p','Registra'),n=el('button','','Suono di prova');let s,g,ac,a;
- gen('audio','Microfono e altoparlante',[st,l,b,n]);const fine=()=>{cancelAnimationFrame(g);i.style.width='0';if(s)s.getTracks().forEach(t=>t.stop());s=null};let vivo=true;chiudi=()=>{vivo=false;fine();if(a)a.pause();if(ac)ac.close()};
+ gen('audio','Microfono',[st,l,b,n]);const fine=()=>{cancelAnimationFrame(g);i.style.width='0';if(s)s.getTracks().forEach(t=>t.stop());s=null};let vivo=true;chiudi=()=>{vivo=false;fine();if(a)a.pause();if(ac)ac.close()};
  const ctx=()=>{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume();return ac};
  n.onclick=()=>{const c=ctx(),o=c.createOscillator(),v=c.createGain();v.gain.value=.5;o.connect(v).connect(c.destination);o.frequency.setValueAtTime(200,c.currentTime);o.frequency.exponentialRampToValueAtTime(4000,c.currentTime+2.5);o.start();o.stop(c.currentTime+2.5)};
  b.onclick=async()=>{b.disabled=true;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!vivo)return fine();
