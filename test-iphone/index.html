@@ -43,7 +43,7 @@ label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;col
 <script>
 'use strict';
 const $=s=>document.querySelector(s),R={};let chiudi=()=>{},nomi=[];
-const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono'],['stereo','Altoparlanti e vibrazione'],['sensori','Sensori di movimento'],['bussola','Bussola e inclinazione'],['gps','GPS'],['rete','Wi-Fi e internet']];
+const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono'],['stereo','Altoparlanti e vibrazione'],['sensori','Sensori di movimento'],['bussola','Bussola e inclinazione'],['prox','Sensore di prossimità'],['gps','GPS'],['rete','Wi-Fi e internet']];
 const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function vista(id){for(const e of document.querySelectorAll('body>section'))e.hidden=e.id!=id}
 function home(){chiudi();chiudi=()=>{};vista('home');const l=$('#ls');l.replaceChildren();
@@ -140,6 +140,9 @@ bussola(){const o=el('div');o.id='ago';const ag=el('i'),nb=el('b','','');o.appen
   if(e.beta!=null)q.textContent='Inclinazione avanti '+Math.round(e.beta)+'° · di lato '+Math.round(e.gamma)+'°'};
  chiudi=()=>{removeEventListener('deviceorientation',m);clearTimeout(w)};
  b.onclick=async()=>{try{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission&&await D.requestPermission()!='granted')throw{name:'NotAllowedError'};addEventListener('deviceorientation',m);b.hidden=true;w=setTimeout(()=>{if(!visto)t.textContent='La bussola non risponde'},3000)}catch(e){t.textContent=perche(e)}}},
+prox(){const l=el('ol');l.style.cssText='margin:0;padding-left:22px;color:var(--sec);text-align:left;display:flex;flex-direction:column;gap:10px';
+ for(const x of['Apri Telefono e chiama un numero, per esempio il tuo. Serve una SIM.','Durante la chiamata copri con la mano la parte alta dello schermo, vicino alla fotocamera frontale.','Lo schermo deve spegnersi subito e riaccendersi appena togli la mano. Ripeti 3 o 4 volte.'])l.append(el('li','',x));
+ gen('prox','Sensore di prossimità',[l,el('p','','Una pagina web non può leggere questo sensore: la prova si fa durante una chiamata. Poi torna qui e segna il risultato.')])},
 rete(){const t=el('p','num','Premi Misura'),q=el('p','num',''),b=el('button','p','Misura'),s=el('p','','Misura quanto è veloce internet sul telefono con il Wi-Fi a cui è collegato. Usa circa 25 MB.');gen('rete','Wi-Fi e internet',[s,t,q,b]);let vivo=true,ab;chiudi=()=>{vivo=false;if(ab)ab.abort()};
  b.onclick=async()=>{b.disabled=true;t.textContent='Misuro la risposta';q.textContent='';ab=new AbortController();const g=u=>fetch(u+'?'+Math.random(),{cache:'no-store',signal:ab.signal});
   try{const ms=[];for(let k=0;k<5;k++){const a=performance.now();await(await g('ping.txt')).text();ms.push(performance.now()-a)}ms.sort((x,y)=>x-y);if(!vivo)return;q.textContent='Risposta '+Math.round(ms[2])+' ms';
