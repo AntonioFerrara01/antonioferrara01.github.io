@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><title>Test iPhone</title>
+<html lang="it" style="background:#11181d"><head><meta charset="utf-8"><title>Test iPhone</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: mediastream:; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob: mediastream:; connect-src 'self'; worker-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Test iPhone"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#11181d">
 <style>
@@ -42,6 +42,7 @@ label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;col
 <section class="pieno" id="sch" hidden><div id="cap"></div></section>
 <section class="v" id="gen" hidden><div class="testa"><h2 id="gt"></h2><button data-home>Annulla</button></div><div class="centro" id="gc"></div><div class="riga"><button id="gno">Difetto</button><button id="gsi" class="p">Funziona</button></div></section>
 <script>
+window.onerror=m=>{const p=document.createElement('p');p.style.cssText='position:fixed;left:0;right:0;bottom:0;margin:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:#3a1f1d;color:#ff9a91;z-index:9;font-size:15px';p.textContent='Errore della pagina: '+m+'. Mandane una foto ad Antonio.';document.body.append(p)};
 'use strict';
 const $=s=>document.querySelector(s),R={};let chiudi=()=>{},nomi=[];
 const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono'],['stereo','Altoparlanti e vibrazione'],['sensori','Sensori di movimento'],['bussola','Bussola e inclinazione'],['prox','Sensore di prossimità'],['gps','GPS'],['rete','Wi-Fi e internet']];
@@ -186,4 +187,6 @@ gps(){const t=el('p','num','Cerco la posizione'),s=el('p','','Vicino a una fines
  const i=navigator.geolocation.watchPosition(p=>t.textContent='Trovata, precisione '+Math.round(p.coords.accuracy)+' m',e=>t.textContent=e.code==1?'Permesso negato o localizzazione spenta':'Posizione non trovata',{enableHighAccuracy:true,timeout:20000,maximumAge:0});chiudi=()=>navigator.geolocation.clearWatch(i)}
 };
 home();
+// Copia sul telefono: la prossima volta si apre anche senza internet.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
