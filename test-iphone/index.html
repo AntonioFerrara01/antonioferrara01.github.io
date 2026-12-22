@@ -22,7 +22,7 @@ button:active{opacity:.7}button.p{background:var(--acc);border-color:var(--acc);
 #obs{display:flex;gap:8px;overflow:auto;padding:10px 0 0;flex:none}#obs button{flex:1 0 auto;min-height:46px;padding:0 14px}
 #cam .riga{margin-top:8px;flex:none}#nota{font-size:15px;margin-top:8px;flex:none}
 label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;color:var(--sec);flex:none}input[type=range]{flex:1;accent-color:var(--acc);height:34px}
-.pieno{position:fixed;inset:0;touch-action:none}.centro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.pieno{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100lvh;touch-action:none}.centro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
 .num{font-variant-numeric:tabular-nums;font-size:20px;color:var(--ink)}#liv{height:18px;border-radius:9px;background:var(--sup);overflow:hidden}#liv i{display:block;height:100%;width:0;background:var(--acc)}
 #cap{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:8px 14px;border-radius:20px;font-size:15px;text-align:center;max-width:90%;transition:opacity .4s;pointer-events:none}
 #ago{margin-top:34px!important;width:200px;height:200px;border:2px solid var(--line);border-radius:50%;margin:0 auto;position:relative}#ago i{position:absolute;left:96px;top:14px;width:8px;height:86px;border-radius:4px;background:var(--err);transform-origin:4px 86px}#ago b{position:absolute;left:0;right:0;top:-26px;text-align:center;font-size:14px;color:var(--sec)}
@@ -30,7 +30,7 @@ label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;col
 #bolla{width:200px;height:200px;border:2px solid var(--line);border-radius:50%;margin:0 auto;position:relative}#bolla i{position:absolute;left:85px;top:85px;width:26px;height:26px;border-radius:50%;background:var(--acc)}
 .spinta{margin-top:auto;padding-top:14px}
 </style></head><body>
-<section class="v" id="home"><h1>Test iPhone</h1><div id="ls"></div><div class="spinta"><p id="ris" style="margin-bottom:10px"></p><div class="riga"><button id="rie">Riepilogo</button><button id="azz">Azzera risultati</button></div></div></section>
+<section class="v" id="home"><h1>Test iPhone</h1><p id="saf" hidden style="margin:-6px 0 12px;color:var(--err)">Sei in Safari: le barre del browser coprono lo schermo. Apri la pagina dall'icona «Test iPhone» sulla schermata Home.</p><div id="ls"></div><div class="spinta"><p id="ris" style="margin-bottom:10px"></p><div class="riga"><button id="rie">Riepilogo</button><button id="azz">Azzera risultati</button></div></div></section>
 <section class="v" id="cam" hidden><div class="testa"><h2 id="ct">Fotocamere</h2><button data-home>Fine</button></div>
 <div id="sc"><video id="vi" playsinline muted autoplay></video><canvas id="cv" hidden></canvas></div>
 <div id="obs"></div><p id="nota" role="status"></p>
@@ -47,7 +47,7 @@ const $=s=>document.querySelector(s),R={};let chiudi=()=>{},nomi=[];
 const T=[['cam','Fotocamere'],['touch','Touch'],['schermo','Schermo'],['audio','Microfono'],['stereo','Altoparlanti e vibrazione'],['sensori','Sensori di movimento'],['bussola','Bussola e inclinazione'],['prox','Sensore di prossimità'],['gps','GPS'],['rete','Wi-Fi e internet']];
 const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function vista(id){for(const e of document.querySelectorAll('body>section'))e.hidden=e.id!=id}
-function home(){chiudi();chiudi=()=>{};vista('home');const l=$('#ls');l.replaceChildren();
+function home(){$('#saf').hidden=app||!/iPhone|iPad/.test(navigator.userAgent);chiudi();chiudi=()=>{};vista('home');const l=$('#ls');l.replaceChildren();
  for(const[k,n]of T){const b=el('button','',n);let s=el('span','','');
   if(k=='cam'){const v=Object.entries(R).filter(e=>e[0].startsWith('cam:')),d=v.filter(e=>!e[1]).length;if(v.length){s.textContent=d?d+(d==1?' con difetto':' con difetti'):v.length<nomi.length?v.length+' di '+nomi.length:'Pulite';s.className=d?'no':'si'}}
   else if(k in R){s.textContent=R[k]?'Funziona':'Difetto';s.className=R[k]?'si':'no'}
@@ -63,6 +63,9 @@ $('#rie').onclick=()=>{const L=el('div');L.style.cssText='display:flex;flex-dire
 $('#azz').onclick=()=>{for(const k in R)delete R[k];home()};
 for(const b of document.querySelectorAll('[data-home]'))b.onclick=home;
 function gen(k,t,nodi){vista('gen');$('#gt').textContent=t;$('#gc').replaceChildren(...nodi);$('#gsi').onclick=()=>{R[k]=true;home()};$('#gno').onclick=()=>{R[k]=false;home()}}
+const tm=document.querySelector('meta[name=theme-color]');
+function tinta(c){const v=c||'#11181d';document.documentElement.style.background=v;document.body.style.background=v;tm.content=v}
+const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const perche=e=>e.name=='NotAllowedError'?'Permesso negato: chiudi e riapri Test iPhone, poi tocca Consenti.':e.name=='NotFoundError'?'Non trovata: la parte potrebbe essere guasta o scollegata.':e.name=='NotReadableError'?'Non risponde: potrebbe essere guasta o usata da un\'altra app.':'Errore: '+(e.message||e.name);
 
 /* ---- Fotocamere ---- */
@@ -132,8 +135,8 @@ touch(){vista('toc');const c=$('#tc'),x=c.getContext('2d'),s=devicePixelRatio||1
 schermo(){vista('sch');const P=[['#fff','Bianco: cerca macchie e zone gialle'],['#f00','Rosso'],['#0f0','Verde'],['#00f','Blu'],['#808080','Grigio: cerca aloni e zone più scure'],['#262626','Grigio scuro: cerca bruciature e ombre'],['#000','Nero: cerca punti accesi e luce dai bordi'],
  ['linear-gradient(90deg,#000,#fff)','Sfumatura grigia: deve essere liscia, senza bande'],['linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)','Colori: devono passare uno nell\'altro senza salti'],
  ['repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/4px 4px','Quadretti fini: non devono tremolare né avere righe'],['#fff','Bianco al massimo: alza la luminosità al massimo e cerca zone più scure']];
- let i=0,t;const s=$('#sch'),c=$('#cap'),mostra=()=>{s.style.background=P[i][0];c.textContent=P[i][1]+' · '+(i+1)+'/'+P.length+' · tocca per andare avanti';c.style.opacity=1;clearTimeout(t);t=setTimeout(()=>c.style.opacity=0,2200)};
- chiudi=()=>clearTimeout(t);s.onclick=()=>{if(++i<P.length)mostra();else{clearTimeout(t);gen('schermo','Schermo',[el('p','','Hai visto punti, righe, macchie, bande o zone di colore diverso?')])}};mostra()},
+ let i=0,t;const s=$('#sch'),c=$('#cap'),mostra=()=>{s.style.background=P[i][0];tinta(/gradient/.test(P[i][0])?'#000':P[i][0]);c.textContent=P[i][1]+' · '+(i+1)+'/'+P.length+' · tocca per andare avanti';c.style.opacity=1;clearTimeout(t);t=setTimeout(()=>c.style.opacity=0,2200)};
+ chiudi=()=>{clearTimeout(t);tinta()};s.onclick=()=>{if(++i<P.length)mostra();else{clearTimeout(t);tinta();gen('schermo','Schermo',[el('p','','Hai visto punti, righe, macchie, bande o zone di colore diverso?')])}};mostra()},
 stereo(){const st=el('p','','Tieni il telefono in orizzontale. Il suono «Sinistra» e «Destra» devono uscire da due punti diversi: uno in basso e uno in alto, dalla capsula. Gli iPhone 6s e SE di prima generazione hanno un solo altoparlante.'),
  r=el('div','riga'),sx=el('button','','Sinistra'),dx=el('button','','Destra'),en=el('button','','Entrambi'),h=el('label','hap'),hi=el('input');let ac;
  hi.type='checkbox';hi.setAttribute('switch','');h.append(hi,'Vibra');const hn=el('p','','«Vibra» funziona con iOS 18 o successivo e con le vibrazioni attive nelle Impostazioni.');r.append(sx,en,dx);
