@@ -160,14 +160,24 @@ rete(){const t=el('p','num','Premi Misura'),q=el('p','num',''),b=el('button','p'
    for(let k=0;k<5&&performance.now()-a<8000;k++){const r=(await g('velocita.bin')).body.getReader();for(;;){const x=await r.read();if(x.done)break;n+=x.value.length;if(performance.now()-a>10000){r.cancel();break}}}
    if(!vivo)return;const sec=(performance.now()-a)/1000;t.textContent='Download '+(n*8/sec/1e6).toFixed(1)+' Mbit/s'}
   catch(e){if(vivo)t.textContent=e.name=='AbortError'?'':'Internet non raggiunto: controlla il Wi-Fi'}b.disabled=false;b.textContent='Misura di nuovo'}},
-async audio(){const l=el('div');l.id='liv';const i=el('i');l.append(i);const st=el('p','','Premi Registra e parla per 4 secondi: poi riascolti la tua voce.'),b=el('button','p','Registra'),n=el('button','','Suono di prova');let s,g,ac,a;
- gen('audio','Microfono',[st,l,b,n]);const fine=()=>{cancelAnimationFrame(g);i.style.width='0';if(s)s.getTracks().forEach(t=>t.stop());s=null};let vivo=true;chiudi=()=>{vivo=false;fine();if(a)a.pause();if(ac)ac.close()};
- const ctx=()=>{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume();return ac};
- n.onclick=()=>{const c=ctx(),o=c.createOscillator(),v=c.createGain();v.gain.value=.5;o.connect(v).connect(c.destination);o.frequency.setValueAtTime(200,c.currentTime);o.frequency.exponentialRampToValueAtTime(4000,c.currentTime+2.5);o.start();o.stop(c.currentTime+2.5)};
- b.onclick=async()=>{b.disabled=true;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!vivo)return fine();
-  const c=ctx(),an=c.createAnalyser(),d=new Uint8Array(an.fftSize);c.createMediaStreamSource(s).connect(an);const m=()=>{g=requestAnimationFrame(m);an.getByteTimeDomainData(d);let p=0;for(const q of d)p=Math.max(p,Math.abs(q-128));i.style.width=Math.min(100,p/1.28*1.6)+'%'};m();
-  const r=new MediaRecorder(s),k=[];r.ondataavailable=e=>k.push(e.data);r.onstop=()=>{fine();if(!vivo)return;const u=URL.createObjectURL(new Blob(k,{type:r.mimeType}));a=new Audio(u);st.textContent='Ascolta: la voce è chiara?';a.onended=()=>URL.revokeObjectURL(u);a.play().catch(()=>{st.textContent='Tocca Registra per riprovare.'});b.disabled=false;b.textContent='Registra di nuovo'};
-  st.textContent='Parla adesso.';r.start();setTimeout(()=>r.state!='inactive'&&r.stop(),4000)}catch(e){fine();st.textContent=perche(e);b.disabled=false}}},
+audio(){const l=el('div');l.id='liv';const i=el('i');l.append(i);const st=el('p','num','Parla adesso'),ns=el('p','','Il telefono registra la tua voce per 4 secondi, poi te la fa riascoltare.'),b=el('button','','Registra di nuovo'),n=el('button','','Suono di prova');b.hidden=true;
+ gen('audio','Microfono',[st,ns,l,b,n]);let s,g,vivo=true,src;
+ const ac=new(window.AudioContext||webkitAudioContext);ac.resume();
+ const fine=()=>{cancelAnimationFrame(g);i.style.width='0';if(s)s.getTracks().forEach(t=>t.stop());s=null};
+ chiudi=()=>{vivo=false;fine();if(src)try{src.stop()}catch{}ac.close();$('#gsi').classList.add('p');$('#gno').classList.remove('p')};
+ n.onclick=()=>{ac.resume();const o=ac.createOscillator(),v=ac.createGain();v.gain.value=.5;o.connect(v).connect(ac.destination);o.frequency.setValueAtTime(200,ac.currentTime);o.frequency.exponentialRampToValueAtTime(4000,ac.currentTime+2.5);o.start();o.stop(ac.currentTime+2.5)};
+ const reg=async()=>{b.hidden=true;st.textContent='Parla adesso';$('#gsi').classList.add('p');$('#gno').classList.remove('p');
+  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!vivo)return fine();
+   const an=ac.createAnalyser(),d=new Float32Array(an.fftSize);ac.createMediaStreamSource(s).connect(an);let picco=0,somma=0,n2=0;const t0=performance.now();
+   const m=()=>{g=requestAnimationFrame(m);an.getFloatTimeDomainData(d);let p=0,q=0;for(const v of d){p=Math.max(p,Math.abs(v));q+=v*v}picco=Math.max(picco,p);somma+=Math.sqrt(q/d.length);n2++;
+    i.style.width=Math.min(100,p*160)+'%';const r=Math.ceil(4-(performance.now()-t0)/1000);if(r>0)st.textContent='Parla adesso · '+r};m();
+   const r=new MediaRecorder(s),k=[];r.ondataavailable=e=>k.push(e.data);
+   r.onstop=async()=>{fine();if(!vivo)return;const media=somma/Math.max(n2,1);b.hidden=false;
+    if(picco<.02){st.textContent='Il microfono non sente nulla';ns.textContent='Possibile guasto, oppure il permesso è negato. Riprova parlando vicino al telefono.';$('#gno').classList.add('p');$('#gsi').classList.remove('p');return}
+    st.textContent=picco>.98?'Il suono satura: parla più lontano e riprova':media<.01?'Voce debole: il microfono sente poco':'Il microfono sente bene';ns.textContent='Ascolta la registrazione: deve essere chiara, senza fruscii o gracchi.';
+    try{const buf=await ac.decodeAudioData(await new Blob(k,{type:r.mimeType}).arrayBuffer());if(!vivo)return;src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start()}catch{ns.textContent='Non riesco a riprodurre la registrazione: tocca Registra di nuovo.'}};
+   r.start();setTimeout(()=>r.state!='inactive'&&r.stop(),4000)}catch(e){fine();st.textContent=perche(e);b.hidden=false}};
+ b.onclick=()=>{ac.resume();reg()};reg()},
 sensori(){const o=el('div');o.id='bolla';const p=el('i');o.append(p);const t=el('p','num',''),b=el('button','p','Avvia sensori'),s=el('p','','Inclina e ruota il telefono: il punto deve seguire i movimenti.');gen('sensori','Sensori di movimento',[s,o,t,b]);let visto=false,w;
  const m=e=>{const g=e.accelerationIncludingGravity,r=e.rotationRate;if(!g||g.x==null)return;visto=true;const c=v=>Math.max(-1,Math.min(1,v/9.8))*80;p.style.transform='translate('+c(g.x)+'px,'+c(-g.y)+'px)';t.textContent='Giroscopio '+(r&&r.alpha!=null?Math.round(Math.hypot(r.alpha,r.beta,r.gamma))+'°/s':'non risponde')};
  chiudi=()=>{removeEventListener('devicemotion',m);clearTimeout(w)};
