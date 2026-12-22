@@ -30,10 +30,11 @@ label{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:15px;col
 #bolla{width:200px;height:200px;border:2px solid var(--line);border-radius:50%;margin:0 auto;position:relative}#bolla i{position:absolute;left:85px;top:85px;width:26px;height:26px;border-radius:50%;background:var(--acc)}
 .spinta{margin-top:auto;padding-top:14px}
 </style></head><body>
-<section class="v" id="home"><h1>Test iPhone</h1><div id="ls"></div><div class="spinta"><p id="ris" style="margin-bottom:10px"></p><button id="azz" style="width:100%">Azzera risultati</button></div></section>
+<section class="v" id="home"><h1>Test iPhone</h1><div id="ls"></div><div class="spinta"><p id="ris" style="margin-bottom:10px"></p><div class="riga"><button id="rie">Riepilogo</button><button id="azz">Azzera risultati</button></div></div></section>
 <section class="v" id="cam" hidden><div class="testa"><h2 id="ct">Fotocamere</h2><button data-home>Fine</button></div>
 <div id="sc"><video id="vi" playsinline muted autoplay></video><canvas id="cv" hidden></canvas></div>
 <div id="obs"></div><p id="nota" role="status"></p>
+<label id="zo" hidden>Zoom<input type="range" id="zs" aria-label="Zoom" step="0.1"></label>
 <label id="se" hidden>Sensibilità<input type="range" id="sl" min="1" max="10" value="6" aria-label="Sensibilità"></label>
 <div class="riga"><button id="mac" aria-pressed="false">Cerca macchie</button><button id="luce" aria-pressed="false" hidden>Luce</button><button id="fer" aria-pressed="false">Blocca</button></div>
 <div class="riga"><button id="cno">Difetto</button><button id="csi" class="p">Pulita</button></div></section>
@@ -52,7 +53,13 @@ function home(){chiudi();chiudi=()=>{};vista('home');const l=$('#ls');l.replaceC
   else if(k in R){s.textContent=R[k]?'Funziona':'Difetto';s.className=R[k]?'si':'no'}
   b.append(s);b.onclick=()=>A[k]();l.append(b)}
  const d=Object.entries(R).filter(e=>!e[1]).map(e=>e[0].startsWith('cam:')?e[0].slice(4):T.find(t=>t[0]==e[0])[1]);
- $('#ris').textContent=d.length?'Difetti: '+d.join(', '):'';$('#azz').hidden=!Object.keys(R).length}
+ $('#ris').textContent=d.length?'Difetti: '+d.join(', '):'';$('#azz').hidden=$('#rie').hidden=!Object.keys(R).length;const fatti=T.filter(([k])=>k=='cam'?nomi.length&&nomi.every(n=>('cam:'+n)in R):k in R).length;if(Object.keys(R).length)$('#ris').textContent=fatti+' di '+T.length+' test fatti'+(d.length?' · Difetti: '+d.join(', '):' · Nessun difetto')}
+$('#rie').onclick=()=>{const L=el('div');L.style.cssText='display:flex;flex-direction:column;gap:8px;text-align:left';
+ const riga=(n,v)=>{const r=el('div');r.style.cssText='display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0';r.append(el('span','',n),el('b',v===undefined?'':v?'si':'no',v===undefined?'Non fatto':v?'Funziona':'Difetto'));L.append(r)};
+ for(const[k,n]of T){if(k=='cam'){if(!nomi.length)riga('Fotocamere');for(const c of nomi)riga(/^Fotocamera/.test(c)?c:'Fotocamera '+c.toLowerCase(),R['cam:'+c])}else riga(n,R[k])}
+ const d=new Date();L.append(el('p','',d.toLocaleDateString('it-IT')+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+((navigator.userAgent.match(/OS (\d+)_(\d+)/)||[])[1]?' · iOS '+navigator.userAgent.match(/OS (\d+)_(\d+)/).slice(1).join('.'):'')));
+ vista('gen');$('#gt').textContent='Riepilogo';$('#gc').replaceChildren(L);$('#gc').style.justifyContent='flex-start';const fb=$('#gen [data-home]');fb.textContent='Fine';$('#gsi').parentNode.hidden=true;
+ chiudi=()=>{fb.textContent='Annulla';$('#gsi').parentNode.hidden=false;$('#gc').style.justifyContent=''}};
 $('#azz').onclick=()=>{for(const k in R)delete R[k];home()};
 for(const b of document.querySelectorAll('[data-home]'))b.onclick=home;
 function gen(k,t,nodi){vista('gen');$('#gt').textContent=t;$('#gc').replaceChildren(...nodi);$('#gsi').onclick=()=>{R[k]=true;home()};$('#gno').onclick=()=>{R[k]=false;home()}}
@@ -77,7 +84,7 @@ async function apri(i){const io=++turno;stop();acc=null;pronti=0;ferma=false;luc
   if(!lista.length){lista=scegli((await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput'));if(io!=turno)return;nomi=lista.map(x=>x.n);
    const g=tr.getSettings().deviceId,k=lista.findIndex(x=>x.id==g);if(k!=0&&lista.length)return apri(0)}
   qui=i;$('#vi').srcObject=s;$('#vi').play().catch(()=>{});
-  const c=tr.getCapabilities?tr.getCapabilities():{};$('#luce').hidden=!c.torch;tr.onended=()=>{if(io==turno&&!document.hidden)apri(i)};nota()
+  const c=tr.getCapabilities?tr.getCapabilities():{};$('#luce').hidden=!c.torch;const z=c.zoom;$('#zo').hidden=!(z&&z.max>z.min);if(z&&z.max>z.min){const r=$('#zs');r.min=z.min;r.max=Math.min(z.max,10);r.value=tr.getSettings().zoom||z.min;r.oninput=()=>tr.applyConstraints({advanced:[{zoom:+r.value}]}).catch(()=>{})}tr.onended=()=>{if(io==turno&&!document.hidden)apri(i)};nota()
  }catch(e){if(io==turno){if(lista.length)qui=i;$('#nota').textContent=perche(e)}}
  if(io==turno)bottoni()}
 function bottoni(){$('#obs').replaceChildren(...lista.map((x,i)=>{const r=R['cam:'+x.n],b=el('button',r===undefined?'':r?'si':'no',x.n);b.setAttribute('aria-pressed',i==qui);b.onclick=()=>apri(i);return b}));$('#ct').textContent=lista[qui]?lista[qui].n:'Fotocamere'}
